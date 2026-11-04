@@ -759,8 +759,8 @@ const fcData = [
   { m:'Aug', rate:4.369, blended:797444.41, original:578590.82, incr:218853.59, src:'high', actual:825541, actualCpg:4.951 },
   { m:'Sep', rate:5.541, blended:863067.32, original:580672.51, incr:282394.81, src:'high', actual:935638, actualCpg:5.541 },
   { m:'Oct', rate:5.4858, blended:1150100.99, original:640463.71, incr:509637.28, src:'mkt', actual:null, projected:1071184, projDays:25, projTotal:31, mtdCpg:5.4858 },
-  { m:'Nov', rate:5.5176, blended:1077384.92, original:654132.14, incr:423252.78, src:'mktadj', actual:null, projected:null },
-  { m:'Dec', rate:5.3808, blended:1050672.91, original:663895.31, incr:386777.60, src:'mktadj', actual:null, projected:null },
+  { m:'Nov', rate:5.5176, blended:911483.24, original:654132.14, incr:257351.10, src:'mktadj', actual:null, projected:null },
+  { m:'Dec', rate:5.3808, blended:874313.28, original:663895.31, incr:210417.97, src:'mktadj', actual:null, projected:null },
 ];
 const origRates = [3.42,3.38,3.32,3.27,3.22,3.18,3.15,3.17,3.20,3.28,3.35,3.40];
 const fcMaxCost = Math.max(...fcData.map(d => Math.max(d.blended, d.original, d.actual||0, d.projected||0)));
@@ -1127,13 +1127,13 @@ function buildHedge() {
   </div>
   <div class="fc-hero-cell fc-hc-blend">
     <div class="fc-hero-label">Updated Full Year Est.</div>
-    <div class="fc-hero-val" style="color:var(--accent)">$10,029,907</div>
-    <div class="fc-hero-sub">Jan–Sep Actuals + Oct MTD Proj + Nov–Dec Market View −4%</div>
+    <div class="fc-hero-val" style="color:var(--accent)">$9,687,645</div>
+    <div class="fc-hero-sub">Jan–Sep Actuals + Oct MTD Proj + Nov–Dec Market View −4% at actual run-rate volume</div>
   </div>
   <div class="fc-hero-cell fc-hc-incr">
     <div class="fc-hero-label">Incremental Over Budget</div>
-    <div class="fc-hero-val" style="color:var(--accent2)">+$2,826,917</div>
-    <div class="fc-hero-sub">Jan–Sep actuals + Oct proj + Nov–Dec at −4% vs. budget</div>
+    <div class="fc-hero-val" style="color:var(--accent2)">+$2,484,655</div>
+    <div class="fc-hero-sub">Jan–Sep actuals + Oct proj + Nov–Dec at −4% and actual run-rate volume vs. budget</div>
   </div>
   <div class="fc-hero-cell fc-hc-pct">
     <div class="fc-hero-label">Oct MTD vs Budget</div>
@@ -1181,9 +1181,9 @@ function buildHedge() {
         <tr style="border-top:1px solid var(--border);">
           <td style="color:var(--text);font-weight:600;">TOTAL</td>
           <td style="color:var(--text);font-weight:600;">—</td>
-          <td id="fcTotalVal" style="color:var(--accent);font-weight:600;">$10,029,907</td>
+          <td id="fcTotalVal" style="color:var(--accent);font-weight:600;">$9,687,645</td>
           <td style="color:var(--muted);font-weight:600;">$7,202,990</td>
-          <td id="fcTotalIncr" style="color:var(--accent2);font-weight:600;">+$2,826,917</td>
+          <td id="fcTotalIncr" style="color:var(--accent2);font-weight:600;">+$2,484,655</td>
           <td></td>
         </tr>
       </tfoot>
@@ -1196,20 +1196,20 @@ function buildHedge() {
   <div class="fc-sc-cell">
     <div class="fc-sc-label">Original Budget</div>
     <div class="fc-sc-val" style="color:var(--muted)">$7,202,990</div>
-    <div class="fc-sc-bar" style="background:var(--muted);width:70%"></div>
+    <div class="fc-sc-bar" style="background:var(--muted);width:74%"></div>
     <div class="fc-sc-sub">Baseline · Avg $3.28/gal</div>
   </div>
   <div class="fc-sc-cell">
     <div class="fc-sc-label">Low Case (Full Year)</div>
     <div class="fc-sc-val" style="color:var(--green)">$7,922,119</div>
-    <div class="fc-sc-bar" style="background:var(--green);width:80%"></div>
+    <div class="fc-sc-bar" style="background:var(--green);width:82%"></div>
     <div class="fc-sc-sub">+$719,129 vs. budget (+10.0%)</div>
   </div>
   <div class="fc-sc-cell">
     <div class="fc-sc-label">Market-Revised (Full Year)</div>
-    <div class="fc-sc-val" style="color:var(--accent2)">$10,029,907</div>
+    <div class="fc-sc-val" style="color:var(--accent2)">$9,687,645</div>
     <div class="fc-sc-bar" style="background:var(--accent2);width:100%"></div>
-    <div class="fc-sc-sub">+$2,826,917 vs. budget (+39.2%)</div>
+    <div class="fc-sc-sub">+$2,484,655 vs. budget (+34.5%)</div>
   </div>
 </div>
 
@@ -1231,8 +1231,8 @@ function buildHedge() {
   </div>
   <div class="fc-hero-cell fc-hc-blend">
     <div class="fc-hero-label">vs. 2026 Revised Estimate</div>
-    <div class="fc-hero-val" style="color:var(--green)">-$1,260,735</div>
-    <div class="fc-hero-sub">-12.6% · modest rate easing plus lower run-rate volume</div>
+    <div class="fc-hero-val" style="color:var(--green)">-$918,473</div>
+    <div class="fc-hero-sub">-9.5% · only modest easing expected into 2027</div>
   </div>
   <div class="fc-hero-cell fc-hc-incr">
     <div class="fc-hero-label">vs. 2026 Original Budget</div>
@@ -1283,7 +1283,7 @@ function buildHedge() {
           <td style="color:var(--text);font-weight:600;">$4.35</td>
           <td style="color:var(--muted);font-weight:600;">2,014,935</td>
           <td id="fcTotalVal2027" style="color:var(--accent);font-weight:600;">$8,769,172</td>
-          <td style="color:var(--green);font-weight:600;">-$1,260,735</td>
+          <td style="color:var(--green);font-weight:600;">-$918,473</td>
         </tr>
       </tfoot>
     </table>
