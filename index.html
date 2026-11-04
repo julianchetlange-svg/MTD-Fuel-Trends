@@ -212,7 +212,7 @@
   .fc-sc-bar   { height: 3px; border-radius: 2px; margin-top: 6px; }
 
   /* ── Fuel at Risk (hedge) Tab ── */
-  .hd-controls { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; border-bottom: 1px solid var(--border); background: rgba(0,0,0,0.12); }
+  .hd-controls { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0; border-bottom: 1px solid var(--border); background: rgba(0,0,0,0.12); }
   .hd-ctl { padding: 16px 24px; border-right: 1px solid var(--border); }
   .hd-ctl:last-child { border-right: none; }
   .hd-ctl label { display: flex; justify-content: space-between; font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
@@ -780,7 +780,7 @@ const headerTitles = {
   forecast: { title: '2026 FUEL <span style="color:var(--accent)">FORECAST</span>', meta: '<strong>Scenario Analysis · 2026 Full Year</strong><br>Jan–Sep Actuals · Oct MTD Projected · Nov–Dec Market View −4% · Report: October 26, 2026' },
   forecast2027: { title: '2027 FUEL <span style="color:var(--accent)">FORECAST</span>', meta: '<strong>Market Outlook · 2027 Full Year</strong><br>Higher Regional Planning Price (Jan–Mar −4%) · Placeholder Volume · Report: October 26, 2026' },
   compare:  { title: 'CARD VS ON-SITE <span style="color:var(--accent)">PRICING</span>', meta: '<strong>Full History · July 1 – Present</strong><br>102 days tracked · Actual On-Site Pricing (Provider Feed) · Report: October 26, 2026' },
-  hedge:    { title: 'FUEL AT <span style="color:var(--accent)">RISK</span>', meta: '<strong>Hedge Sensitivity · Nov 2026 – Dec 2027</strong><br>Swap / Collar / Cap Payoff Scenarios · Budgeted Gallons (Placeholder) · Report: October 26, 2026' },
+  hedge:    { title: 'FUEL AT <span style="color:var(--accent)">RISK</span>', meta: '<strong>Hedge Sensitivity · Nov 2026 – Dec 2027</strong><br>Swap / Collar / Cap Payoff Scenarios · Actual Run-Rate Gallons · Report: October 26, 2026' },
 };
 function switchTab(id) {
   document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
@@ -1017,11 +1017,13 @@ function buildForecast() {
 }
 
 // ── Fuel at Risk (hedge sensitivity). Built lazily; derives everything from fcData / fcData2027 / gallons2026Basis. ──
+// Actual gallons per calendar month, card + on-site tanks, Nov 2025 – Oct 2026 (Jan–Oct from 2026, Nov–Dec from 2025). Monthly totals only.
+const hdActualGal = [160908.9, 167062.8, 184378, 176226.1, 162921.9, 167680, 168891.5, 163979.3, 167125.7, 168078, 165195.6, 162487.6];
 let hdBound = false;
 function buildHedge() {
   const q = id => document.getElementById(id);
   if (!hdBound) {
-    ['hdHorizon','hdRatio','hdCapOff','hdFloorOff','hdSwapOff','hdEff'].forEach(id => q(id).addEventListener('input', buildHedge));
+    ['hdHorizon','hdVol','hdRatio','hdCapOff','hdFloorOff','hdSwapOff','hdEff'].forEach(id => q(id).addEventListener('input', buildHedge));
     const hm = q('hdModal'), hOpen = () => { hm.classList.add('open'); document.body.style.overflow = 'hidden'; }, hShut = () => { hm.classList.remove('open'); document.body.style.overflow = ''; };
     q('hdHelpBtn').addEventListener('click', hOpen); q('hdClose').addEventListener('click', hShut);
     hm.addEventListener('click', e => { if (e.target === hm) hShut(); });
@@ -1030,18 +1032,19 @@ function buildHedge() {
     hdBound = true;
   }
   const ratio = +q('hdRatio').value / 100, capOff = +q('hdCapOff').value / 100, floorOff = +q('hdFloorOff').value / 100;
-  const swapOff = +q('hdSwapOff').value / 100, eff = +q('hdEff').value / 100, horizon = q('hdHorizon').value;
+  const swapOff = +q('hdSwapOff').value / 100, eff = +q('hdEff').value / 100, horizon = q('hdHorizon').value, volBasis = q('hdVol').value;
+  const hdGal = (i, budget) => volBasis === 'actual' ? hdActualGal[i] : budget;
   const sgn = (v, d=2) => (v >= 0 ? '+' : '−') + '$' + Math.abs(v).toFixed(d);
   q('hdRatioV').textContent = Math.round(ratio*100) + '%'; q('hdCapV').textContent = sgn(capOff);
   q('hdFloorV').textContent = '−$' + floorOff.toFixed(2); q('hdSwapV').textContent = sgn(swapOff); q('hdEffV').textContent = Math.round(eff*100) + '%';
 
-  // Monthly exposure: Nov–Dec 2026 from the 2026 forecast, then all of 2027 (budgeted gallons, placeholder volume)
+  // Monthly exposure: Nov–Dec 2026 from the 2026 forecast, then all of 2027. Volume = actual 12-month run rate (default) or 2026 budget.
   let months = [];
   ['Nov','Dec'].forEach(mn => {
     const i = fcData.findIndex(d => d.m === mn);
-    months.push({ label: mn + ' 2026', yr: 2026, g: gallons2026Basis[i], r: fcData[i].rate });
+    months.push({ label: mn + ' 2026', yr: 2026, g: hdGal(i, gallons2026Basis[i]), r: fcData[i].rate });
   });
-  fcData2027.forEach(d => months.push({ label: d.m + ' 2027', yr: 2027, g: d.gallons, r: d.rate }));
+  fcData2027.forEach((d, i) => months.push({ label: d.m + ' 2027', yr: 2027, g: hdGal(i, d.gallons), r: d.rate }));
   if (horizon === '2026') months = months.filter(m => m.yr === 2026);
   if (horizon === '2027') months = months.filter(m => m.yr === 2027);
 
@@ -1060,7 +1063,7 @@ function buildHedge() {
 
   const totG = months.reduce((a, m) => a + m.g, 0), base = cost(0), up = cost(1), dn = cost(-1);
   q('hdH1').textContent = Math.round(totG).toLocaleString();
-  q('hdH1s').textContent = months.length + ' months · budgeted gallons (placeholder)';
+  q('hdH1s').textContent = months.length + ' months · ' + (volBasis === 'actual' ? 'actual 12-month run rate' : 'budgeted gallons (placeholder)');
   q('hdH2').textContent = fm(base.unh);
   q('hdH2s').textContent = 'avg $' + (base.unh / totG).toFixed(2) + '/gal at current forecast rates';
   q('hdH3').textContent = '±' + fm(totG * 0.10);
@@ -1379,7 +1382,7 @@ function buildHedge() {
 <div id="tab-hedge" class="tab-content">
 
 <div class="sec-label sy">Fuel at Risk — Hedge Sensitivity · Payoff of Swap / Collar / Cap on Unhedged Months · Option Pricing Not Modeled</div>
-<div class="hd-note"><button class="hd-help-btn" id="hdHelpBtn" type="button">How does this work?</button>▶ Scenario tool, not a trade recommendation. Volumes are budgeted gallons (placeholder, not firm commitments). Rates come from the Forecast tabs. Payoffs show what each hedge would pay or cost at a given price move; actual cap/floor strikes and any premium must come from dealer quotes. Hedge only the portion of volume you are confident you will burn.</div>
+<div class="hd-note"><button class="hd-help-btn" id="hdHelpBtn" type="button">How does this work?</button>▶ Scenario tool, not a trade recommendation. Volumes default to the actual Nov 2025 – Oct 2026 run rate (card + on-site tanks), repeated for each calendar month; they are not firm commitments. Switch to the 2026 budget with Volume basis. Rates come from the Forecast tabs. Payoffs show what each hedge would pay or cost at a given price move; actual cap/floor strikes and any premium must come from dealer quotes. Hedge only the portion of volume you are confident you will burn.</div>
 
 <div class="fc-hero">
   <div class="fc-hero-cell fc-hc-orig">
@@ -1413,6 +1416,14 @@ function buildHedge() {
       <option value="2027">2027 only</option>
     </select>
     <div class="hd-hint">Oct 2026 is excluded (in progress)</div>
+  </div>
+  <div class="hd-ctl">
+    <label>Volume basis</label>
+    <select id="hdVol">
+      <option value="actual">Actual 12-mo run rate</option>
+      <option value="budget">2026 budget</option>
+    </select>
+    <div class="hd-hint">Actual = card + tanks, Nov 2025 – Oct 2026</div>
   </div>
   <div class="hd-ctl">
     <label>Hedge ratio <b id="hdRatioV">50%</b></label>
@@ -1479,7 +1490,7 @@ function buildHedge() {
 
 <div class="hd-factors">
   <div class="hd-factor"><h4>Basis risk</h4><p>You pay regional rack plus card and Suncoast pricing, not a national futures price. The hedge only pays on its benchmark, so use the Basis Tracking slider to see how imperfect tracking erodes protection. Fuel type (diesel vs. gasoline) decides the benchmark.</p></div>
-  <div class="hd-factor"><h4>Size and layer</h4><p>Hedge a fraction of expected gallons, added in several smaller trades over time rather than all at once (public programs use many small transactions). Hedging gallons you never burn turns the hedge into speculation. 2027 volumes here are only 2026 budgets, so firm up volumes before hedging that far out.</p></div>
+  <div class="hd-factor"><h4>Size and layer</h4><p>Hedge a fraction of expected gallons, added in several smaller trades over time rather than all at once (public programs use many small transactions). Hedging gallons you never burn turns the hedge into speculation. Volumes use last year's actual monthly run rate. Confirm growth or fleet changes before hedging far out.</p></div>
   <div class="hd-factor"><h4>Forward curve vs. your view</h4><p>After a price spike the forward curve usually slopes down. If your forecast is below the forward price, a swap locks in more than you expect to pay. A collar with the cap at your pain point and the floor near your forecast fits better. Check dealer quotes first.</p></div>
   <div class="hd-factor"><h4>Credit, collateral, accounting</h4><p>Swaps need a credit line or ISDA; futures need margin and can trigger cash calls when prices fall. Hedge accounting (ASC 815) may not qualify if basis is loose, so P&amp;L can swing. Set a board-approved policy with limits and no speculation. A fixed or capped program from Suncoast may be simpler for on-site gallons.</p></div>
 </div>
@@ -1515,7 +1526,7 @@ function buildHedge() {
     <h3>What it does not include</h3>
     <ul>
       <li>Option premiums, dealer spreads and fees. Quotes will change the collar and cap results.</li>
-      <li>2027 volumes are 2026 budgets used as a placeholder, not firm commitments.</li>
+      <li>Volumes repeat the actual Nov 2025 – Oct 2026 monthly gallons (card + on-site tanks) for each calendar month. They are not firm commitments, and the 2026 budget can be selected instead.</li>
       <li>Credit lines, margin calls and hedge accounting (ASC 815), which should be reviewed with finance and the dealer.</li>
     </ul>
     <h3>Remember</h3>
