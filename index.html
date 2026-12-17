@@ -790,7 +790,7 @@ const fcData = [
   { m:'Sep', rate:5.541, blended:863067.32, original:580672.51, incr:282394.81, src:'high', actual:935638, actualCpg:5.541 },
   { m:'Oct', rate:5.499, blended:1150100.99, original:640463.71, incr:509637.28, src:'high', actual:921812, actualCpg:5.499 },
   { m:'Nov', rate:5.069, blended:911483.24, original:654132.14, incr:257351.10, src:'high', actual:747280, actualCpg:5.069 },
-  { m:'Dec', rate:5.3808, blended:874313.28, original:663895.31, incr:210417.97, src:'mktadj', actual:null, projected:null },
+  { m:'Dec', rate:4.4459, blended:874313.28, original:663895.31, incr:210417.97, src:'mkt', actual:null, projected:722407, projDays:13, projTotal:31, mtdCpg:4.4459 },
 ];
 const origRates = [3.42,3.38,3.32,3.27,3.22,3.18,3.15,3.17,3.20,3.28,3.35,3.40];
 const fcMaxCost = Math.max(...fcData.map(d => Math.max(d.blended, d.original, d.actual||0, d.projected||0)));
@@ -799,7 +799,7 @@ const fcMaxCost = Math.max(...fcData.map(d => Math.max(d.blended, d.original, d.
 // Actual gallons per calendar month, card + on-site tanks, Nov 2025 – Oct 2026 (Jan–Oct from 2026, Nov–Dec from 2025). Monthly totals only.
 const hdActualGal = [160908.9, 167062.8, 184378, 176226.1, 162921.9, 167680, 168891.5, 163979.3, 167125.7, 168078, 165195.6, 162487.6];
 const gallons2026Basis = [166619.5,166695.4,189658.1,188569.2,181110.6,169441.4,185295.3,182520.8,181460.2,195263.3,195263.3,195263.3];
-const rates2026ForCompare = [3.42,3.38,4.10,4.936,4.877,4.363,4.540,4.951,5.541,5.499,5.069,5.3808];
+const rates2026ForCompare = [3.42,3.38,4.10,4.936,4.877,4.363,4.540,4.951,5.541,5.499,5.069,4.4459];
 const fcData2027 = [
   { m:'Jan', rate:5.1984 }, { m:'Feb', rate:5.0160 }, { m:'Mar', rate:4.8336 }, { m:'Apr', rate:4.590 },
   { m:'May', rate:4.455 }, { m:'Jun', rate:4.320 }, { m:'Jul', rate:4.185 }, { m:'Aug', rate:4.095 },
@@ -809,7 +809,7 @@ const fc2027MaxCost = Math.max(...fcData2027.map(d => d.cost));
 
 const headerTitles = {
   mtd:      { title: 'DECEMBER <span style="color:var(--accent)">MTD</span>',      meta: '<strong>December 1 – December 13, 2026</strong><br>11 days of activity · Report: December 14, 2026<div class="source-pills"><span class="pill pill-card">⬛ Fuel Card Transactions</span><span class="pill pill-onsite">⬛ On-Site Dispensing</span></div>' },
-  forecast: { title: '2026 FUEL <span style="color:var(--accent)">FORECAST</span>', meta: '<strong>Scenario Analysis · 2026 Full Year</strong><br>Jan–Nov Actuals · Dec Market View −4% · Report: December 14, 2026' },
+  forecast: { title: '2026 FUEL <span style="color:var(--accent)">FORECAST</span>', meta: '<strong>Scenario Analysis · 2026 Full Year</strong><br>Jan–Nov Actuals · Dec MTD Projected · Report: December 14, 2026' },
   forecast2027: { title: '2027 FUEL <span style="color:var(--accent)">FORECAST</span>', meta: '<strong>Market Outlook · 2027 Full Year</strong><br>Higher Regional Planning Price (Jan–Mar −4%) · Actual Run-Rate Volume · Report: December 14, 2026' },
   compare:  { title: 'CARD VS ON-SITE <span style="color:var(--accent)">PRICING</span>', meta: '<strong>Full History · July 1 – Present</strong><br>142 days tracked · Actual On-Site Pricing (Provider Feed) · Report: December 14, 2026' },
   hedge:    { title: 'FUEL AT <span style="color:var(--accent)">RISK</span>', meta: '<strong>Hedge Sensitivity · Dec 2026 – Dec 2027</strong><br>Swap / Collar / Cap Payoff Scenarios · Actual Run-Rate Gallons · Report: December 14, 2026' },
@@ -1146,7 +1146,7 @@ function buildHedge() {
 <!-- ── Forecast Tab ── -->
 <div id="tab-forecast" class="tab-content">
 
-<div class="sec-label sy">2026 Fuel Cost Forecast — Jan–Nov Actual · Dec Market View −4% · Dec 14 Update</div>
+<div class="sec-label sy">2026 Fuel Cost Forecast — Jan–Nov Actuals · December on Actual MTD Rate · Dec 14 Update</div>
 
 <!-- Hero KPIs -->
 <div class="fc-hero">
@@ -1157,18 +1157,18 @@ function buildHedge() {
   </div>
   <div class="fc-hero-cell fc-hc-blend">
     <div class="fc-hero-label">Updated Full Year Est.</div>
-    <div class="fc-hero-val" style="color:var(--accent)">$9,374,070</div>
-    <div class="fc-hero-sub">Jan–Nov Actuals + Dec Market View −4% at actual run-rate volume</div>
+    <div class="fc-hero-val" style="color:var(--accent)">$9,222,164</div>
+    <div class="fc-hero-sub">Jan–Nov Actuals + Dec MTD Proj at actual run-rate volume</div>
   </div>
   <div class="fc-hero-cell fc-hc-incr">
     <div class="fc-hero-label">Incremental Over Budget</div>
-    <div class="fc-hero-val" style="color:var(--accent2)">+$2,171,080</div>
-    <div class="fc-hero-sub">Jan–Nov actuals + Dec at −4% and actual run-rate volume vs. budget</div>
+    <div class="fc-hero-val" style="color:var(--accent2)">+$2,019,174</div>
+    <div class="fc-hero-sub">Jan–Nov actuals + Dec proj at actual run-rate volume vs. budget</div>
   </div>
   <div class="fc-hero-cell fc-hc-pct">
-    <div class="fc-hero-label">Nov Actual vs Budget</div>
-    <div class="fc-hero-val" style="color:var(--accent2)">+$93,148</div>
-    <div class="fc-hero-sub">Nov closed at $5.07/gal vs. original Nov budget</div>
+    <div class="fc-hero-label">Dec MTD vs Budget</div>
+    <div class="fc-hero-val" style="color:var(--accent2)">+$58,512</div>
+    <div class="fc-hero-sub">Dec MTD rate ($4.45/gal) at actual run-rate volume vs. original Dec budget</div>
   </div>
 </div>
 
@@ -1183,7 +1183,7 @@ function buildHedge() {
       <div class="leg-item"><div class="leg-dot" style="background:var(--blue)"></div>Actual (Jan–Nov)</div>
       <div class="leg-item" style="margin-left:8px;font-size:9px;">
         <span style="background:rgba(108,200,247,0.1);padding:2px 6px;border:1px solid var(--blue);font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.1em;color:var(--blue)">JAN–NOV: ACTUAL</span>&nbsp;
-        <span style="background:rgba(245,168,0,0.1);padding:2px 6px;border:1px solid var(--accent2);font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.1em;color:var(--accent2)">DEC: MKT VIEW −4%</span>
+        <span style="background:rgba(134,227,154,0.1);padding:2px 6px;border:1px solid var(--green);font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.1em;color:var(--green)">DEC: MTD</span>
       </div>
     </div>
     <div class="fc-rate-wrap">
@@ -1210,9 +1210,9 @@ function buildHedge() {
         <tr style="border-top:1px solid var(--border);">
           <td style="color:var(--text);font-weight:600;">TOTAL</td>
           <td style="color:var(--text);font-weight:600;">—</td>
-          <td id="fcTotalVal" style="color:var(--accent);font-weight:600;">$9,374,070</td>
+          <td id="fcTotalVal" style="color:var(--accent);font-weight:600;">$9,222,164</td>
           <td style="color:var(--muted);font-weight:600;">$7,202,990</td>
-          <td id="fcTotalIncr" style="color:var(--accent2);font-weight:600;">+$2,171,080</td>
+          <td id="fcTotalIncr" style="color:var(--accent2);font-weight:600;">+$2,019,174</td>
           <td></td>
         </tr>
       </tfoot>
@@ -1236,9 +1236,9 @@ function buildHedge() {
   </div>
   <div class="fc-sc-cell">
     <div class="fc-sc-label">Market-Revised (Full Year)</div>
-    <div class="fc-sc-val" style="color:var(--accent2)">$9,374,070</div>
+    <div class="fc-sc-val" style="color:var(--accent2)">$9,222,164</div>
     <div class="fc-sc-bar" style="background:var(--accent2);width:100%"></div>
-    <div class="fc-sc-sub">+$2,171,080 vs. budget (+30.1%)</div>
+    <div class="fc-sc-sub">+$2,019,174 vs. budget (+28.0%)</div>
   </div>
 </div>
 
@@ -1248,7 +1248,7 @@ function buildHedge() {
 
 <div class="sec-label sy">2027 Fuel Cost Forecast — Higher Market Outlook · Regional-Adjusted (0.897× Pre-Applied) · Jan–Mar −4%</div>
 <div style="padding:10px 48px;background:rgba(108,200,247,0.08);border-bottom:1px solid var(--border);font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--blue);">
-  ▶ Assumptions: (1) Rates reflect a higher planning revision, already regionally adjusted (Texas/Oklahoma/New Mexico) — used directly with no further calibration, except Jan–Mar 2027, which are reduced 4% from that view (matching the Dec 2026 treatment). (2) Volumes equal the actual gallons (fuel card + on-site tanks) for each corresponding calendar month of Nov 2025 – Oct 2026 (no separate 2027 volume budget exists yet) — replace once real 2027 volume estimates are available. The 2026 budget gallons are no longer used on this tab. (3) No "actual" data exists for 2027; every month below is forecast.
+  ▶ Assumptions: (1) Rates reflect a higher planning revision, already regionally adjusted (Texas/Oklahoma/New Mexico) — used directly with no further calibration, except Jan–Mar 2027, which are reduced 4% from that view (the same −4% market-view adjustment previously applied to Dec 2026). (2) Volumes equal the actual gallons (fuel card + on-site tanks) for each corresponding calendar month of Nov 2025 – Oct 2026 (no separate 2027 volume budget exists yet) — replace once real 2027 volume estimates are available. The 2026 budget gallons are no longer used on this tab. (3) No "actual" data exists for 2027; every month below is forecast.
 </div>
 
 <!-- Hero KPIs -->
@@ -1260,8 +1260,8 @@ function buildHedge() {
   </div>
   <div class="fc-hero-cell fc-hc-blend">
     <div class="fc-hero-label">vs. 2026 Revised Estimate</div>
-    <div class="fc-hero-val" style="color:var(--green)">-$604,898</div>
-    <div class="fc-hero-sub">-6.5% · only modest easing expected into 2027</div>
+    <div class="fc-hero-val" style="color:var(--green)">-$452,992</div>
+    <div class="fc-hero-sub">-4.9% · only modest easing expected into 2027</div>
   </div>
   <div class="fc-hero-cell fc-hc-incr">
     <div class="fc-hero-label">vs. 2026 Original Budget</div>
@@ -1312,7 +1312,7 @@ function buildHedge() {
           <td style="color:var(--text);font-weight:600;">$4.35</td>
           <td style="color:var(--muted);font-weight:600;">2,014,935</td>
           <td id="fcTotalVal2027" style="color:var(--accent);font-weight:600;">$8,769,172</td>
-          <td style="color:var(--green);font-weight:600;">-$604,898</td>
+          <td style="color:var(--green);font-weight:600;">-$452,992</td>
         </tr>
       </tfoot>
     </table>
